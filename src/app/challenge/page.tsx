@@ -39,7 +39,7 @@ export default function ChallengePage() {
       setChallenge(challengeResult.challenge ?? null);
       setSubmissions(Array.isArray(submissionResult.submissions) ? submissionResult.submissions : []);
     }).catch(() => {
-      if (active) setError("Could not load today’s challenge. Please try again later.");
+      if (active) setError("Could not load this week’s challenge. Please try again later.");
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -53,9 +53,9 @@ export default function ChallengePage() {
         <a className="submit-back" href="/">Back to gallery <span aria-hidden="true">↗</span></a>
       </header>
       <section className="challenge-content">
-        <div className="eyebrow"><span className="eyebrow-dot" /> THE DAILY BLENDER CHALLENGE</div>
-        {loading ? <div className="challenge-empty"><h1>Checking the <em>prompt…</em></h1><p>Looking for today’s challenge.</p></div> : challenge ? <>
-          <p className="challenge-date">{new Date(`${challenge.challengeDate}T12:00:00+08:00`).toLocaleDateString(undefined, { timeZone: "Asia/Manila", weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
+        <div className="eyebrow"><span className="eyebrow-dot" /> THE WEEKLY BLENDER CHALLENGE</div>
+        {loading ? <div className="challenge-empty"><h1>Checking the <em>prompt…</em></h1><p>Looking for this week’s challenge.</p></div> : challenge ? <>
+          <p className="challenge-date">Week of {new Date(`${challenge.challengeDate}T12:00:00+08:00`).toLocaleDateString(undefined, { timeZone: "Asia/Manila", weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
           <h1>{challenge.title}</h1>
           <div className="challenge-prompt"><p>{challenge.prompt}</p>{challenge.inspiration && <p className="challenge-inspiration">{challenge.inspiration}</p>}</div>
           {challenge.rules.length > 0 && <section className="challenge-rules"><h2>Challenge rules</h2><ul>{challenge.rules.map((rule, index) => <li key={`${index}-${rule}`}>{rule}</li>)}</ul></section>}
@@ -70,7 +70,7 @@ export default function ChallengePage() {
               </article>)}
             </div>}
           </section>
-        </> : <div className="challenge-empty"><h1>Today’s prompt is <em>on its way.</em></h1><p>{error || "Check the Discord announcement again soon."}</p></div>}
+        </> : <div className="challenge-empty"><h1>This week’s prompt is <em>on its way.</em></h1><p>{error || "Check the Discord announcement again soon."}</p></div>}
       </section>
     </main>
   );

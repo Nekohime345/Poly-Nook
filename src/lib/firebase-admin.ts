@@ -24,19 +24,26 @@ export function hasFirebaseAdminConfig() {
   return Boolean(process.env.FIREBASE_PROJECT_ID && process.env.FIREBASE_CLIENT_EMAIL && process.env.FIREBASE_PRIVATE_KEY);
 }
 
-export function getManilaDateKey(date = new Date()) {
-  // A challenge day runs from 08:00 to 07:59 Manila time, matching Kite's
-  // daily 00:00 UTC schedule. Shift the instant back by eight hours before
-  // extracting its Manila calendar date.
-  const challengeDayDate = new Date(date.getTime() - 8 * 60 * 60 * 1000);
+export function getManilaCalendarDateKey(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Manila",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(challengeDayDate);
+  }).formatToParts(date);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
+}
+
+export function getManilaChallengeWeekKey(date = new Date()) {
+  // A challenge week runs Monday 08:00 through the following Monday 07:59
+  // Manila time. Shift back eight hours so the boundary matches Kite's
+  // Monday 00:00 UTC schedule, then key the challenge by that week's Monday.
+  const challengeWeekDate = new Date(date.getTime() - 8 * 60 * 60 * 1000);
+  const calendarDate = new Date(`${getManilaCalendarDateKey(challengeWeekDate)}T00:00:00.000Z`);
+  const daysSinceMonday = (calendarDate.getUTCDay() + 6) % 7;
+  calendarDate.setUTCDate(calendarDate.getUTCDate() - daysSinceMonday);
+  return calendarDate.toISOString().slice(0, 10);
 }
 
 export function isDateKey(value: unknown): value is string {

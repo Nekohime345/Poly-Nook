@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
-import { getFirestoreDatabase, getManilaDateKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
+import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
 
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     return jsonError("Send the challenge as JSON.", 400);
   }
 
-  const challengeDate = input.challengeDate ?? getManilaDateKey();
+  const challengeDate = input.challengeDate ?? getManilaChallengeWeekKey();
   const title = typeof input.title === "string" ? input.title.trim().slice(0, 120) : "";
   const prompt = typeof input.prompt === "string" ? input.prompt.trim().slice(0, 3000) : "";
   const rules = Array.isArray(input.rules)
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   const testMode = input.testMode === true;
 
   if (!isDateKey(challengeDate)) return jsonError("challengeDate must use YYYY-MM-DD format.", 400);
-  if (challengeDate !== getManilaDateKey()) return jsonError("Challenges can only be published for the current Manila date.", 400);
+  if (challengeDate !== getManilaChallengeWeekKey()) return jsonError("Challenges can only be published for the current Manila challenge week.", 400);
   if (!title || !prompt) return jsonError("A challenge needs a title and prompt.", 400);
 
   try {
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
     return Response.json(result, { status: result.created ? 201 : 200, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Saving daily challenge to Firestore failed", error instanceof Error ? error.message : "unknown error");
+    console.error("Saving weekly challenge to Firestore failed", error instanceof Error ? error.message : "unknown error");
     return jsonError("Could not save the challenge. Check the Firestore server configuration.", 503);
   }
 }

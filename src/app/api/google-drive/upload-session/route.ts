@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getGoogleDriveAccessToken, hasValidSubmissionCode } from "@/lib/google-drive";
-import { getFirestoreDatabase, getManilaDateKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
+import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
 
 const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set([".blend", ".glb"]);
@@ -103,7 +103,7 @@ export async function POST(request: Request) {
   }
 
   if (challengeDate) {
-    if (challengeDate !== getManilaDateKey()) return jsonError("This challenge is no longer accepting submissions.", 409);
+    if (challengeDate !== getManilaChallengeWeekKey()) return jsonError("This challenge is no longer accepting submissions.", 409);
     if (!hasFirebaseAdminConfig()) return jsonError("Challenge submissions are not connected yet.", 503);
     try {
       const challenge = await getFirestoreDatabase().collection("challenges").doc(challengeDate).get();

@@ -1,5 +1,5 @@
 import { getGoogleDriveAccessToken, hasValidSubmissionCode } from "@/lib/google-drive";
-import { getFirestoreDatabase, getManilaDateKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
+import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
 
 const ID_PATTERN = /^[a-zA-Z0-9_-]{10,200}$/;
 
@@ -20,7 +20,7 @@ async function getDriveSubmissionFile(accessToken: string, fileId: string) {
 export async function POST(request: Request, context: RouteContext<"/api/challenges/[date]/submissions">) {
   const { date } = await context.params;
   if (!isDateKey(date)) return jsonError("The challenge date is invalid.", 400);
-  if (date !== getManilaDateKey()) return jsonError("This challenge is no longer accepting submissions.", 409);
+  if (date !== getManilaChallengeWeekKey()) return jsonError("This challenge is no longer accepting submissions.", 409);
 
   let input: Record<string, unknown>;
   try {

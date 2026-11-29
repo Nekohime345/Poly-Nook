@@ -1,9 +1,9 @@
-import { getFirestoreDatabase, getManilaDateKey, hasFirebaseAdminConfig } from "@/lib/firebase-admin";
+import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig } from "@/lib/firebase-admin";
 
 export async function GET() {
   if (!hasFirebaseAdminConfig()) return Response.json({ error: "Challenge submissions are not connected yet." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   try {
-    const challengeDate = getManilaDateKey();
+    const challengeDate = getManilaChallengeWeekKey();
     const snapshot = await getFirestoreDatabase()
       .collection("challenges").doc(challengeDate)
       .collection("submissions").orderBy("submittedAt", "desc").limit(100).get();

@@ -84,7 +84,7 @@ export default function SubmitPage() {
         previewFileId = previewUpload.id;
       }
       if (challengeDate) {
-        setMessage("Files uploaded. Adding your model to today’s challenge…");
+        setMessage("Files uploaded. Adding your model to this week’s challenge…");
         const challengeResponse = await fetch(`/api/challenges/${encodeURIComponent(challengeDate)}/submissions`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -103,7 +103,7 @@ export default function SubmitPage() {
         const result = await challengeResponse.json();
         if (!challengeResponse.ok) throw new Error(result.error ?? "The model uploaded, but could not be added to the challenge.");
       }
-      setMessage(challengeDate ? "Your model is uploaded and entered in today’s challenge. Thank you for sharing!" : "Your model is uploaded and published in the gallery. Thank you for sharing!");
+      setMessage(challengeDate ? "Your model is uploaded and entered in this week’s challenge. Thank you for sharing!" : "Your model is uploaded and published in the gallery. Thank you for sharing!");
       formElement.reset();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The upload failed. Please try again.");

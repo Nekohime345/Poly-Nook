@@ -57,6 +57,7 @@ export async function POST(request: Request) {
 
       const challenge = {
         challengeDate,
+        cadence: "weekly",
         title,
         prompt,
         rules,

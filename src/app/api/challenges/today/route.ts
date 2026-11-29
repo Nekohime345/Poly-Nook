@@ -19,7 +19,7 @@ export async function GET() {
           await database.runTransaction(async (transaction) => {
             const currentSnapshot = await transaction.get(reference);
             if (!currentSnapshot.exists) {
-              transaction.create(reference, { ...legacyData, challengeDate });
+              transaction.create(reference, { ...legacyData, challengeDate, cadence: "weekly" });
             }
           });
           snapshot = await reference.get();

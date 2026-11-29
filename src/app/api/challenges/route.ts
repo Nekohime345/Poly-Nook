@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     ? input.rules.filter((rule): rule is string => typeof rule === "string").map((rule) => rule.trim().slice(0, 300)).filter(Boolean).slice(0, 10)
     : [];
   const inspiration = typeof input.inspiration === "string" ? input.inspiration.trim().slice(0, 500) : "";
+  const testMode = input.testMode === true;
 
   if (!isDateKey(challengeDate)) return jsonError("challengeDate must use YYYY-MM-DD format.", 400);
   if (challengeDate !== getManilaDateKey()) return jsonError("Challenges can only be published for the current Manila date.", 400);
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
     const reference = database.collection("challenges").doc(challengeDate);
     const result = await database.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(reference);
-      if (snapshot.exists) return { created: false, challenge: serializeChallenge(snapshot.data() ?? {}, challengeDate) };
+      if (snapshot.exists && !testMode) return { created: false, challenge: serializeChallenge(snapshot.data() ?? {}, challengeDate) };
 
       const challenge = {
         challengeDate,
@@ -63,7 +64,8 @@ export async function POST(request: Request) {
         status: "open",
         createdAt: FieldValue.serverTimestamp(),
       };
-      transaction.create(reference, challenge);
+      if (snapshot.exists) transaction.set(reference, challenge);
+      else transaction.create(reference, challenge);
       return { created: true, challenge: { ...challenge, createdAt: new Date().toISOString() } };
     });
 

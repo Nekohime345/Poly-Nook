@@ -64,7 +64,7 @@ After changing Vercel environment variables, redeploy the project. Google OAuth 
 
 ## Daily challenges
 
-The public challenge page is `/challenge`. Challenge days run from 08:00 to 07:59 Manila time, matching Kite's daily `0 0 * * *` UTC schedule. Kite can publish the daily prompt with `POST /api/challenges`, using `Authorization: Bearer <KITE_CHALLENGE_SECRET>` and a JSON body containing `title`, `prompt`, optional `rules` and `inspiration`, and an optional `challengeDate` (`YYYY-MM-DD`, challenge-day date in Manila time). A date can only be created once; if the endpoint returns `created: false`, Kite should not announce it as a new challenge. Challenge submissions are stored in Firestore and their model files remain in Google Drive.
+The public challenge page is `/challenge`. Challenge days run from 08:00 to 07:59 Manila time, matching Kite's daily `0 0 * * *` UTC schedule. Kite can publish the daily prompt with `POST /api/challenges`, using `Authorization: Bearer <KITE_CHALLENGE_SECRET>` and a JSON body containing `title`, `prompt`, optional `rules` and `inspiration`, and an optional `challengeDate` (`YYYY-MM-DD`, challenge-day date in Manila time). A date can only be created once; if the endpoint returns `created: false`, Kite should not announce it as a new challenge. For end-to-end testing only, include `"testMode": true` to replace the current challenge and return `created: true` on each run; remove that flag after testing to prevent repeated overwrites and Discord announcements. Challenge submissions are stored in Firestore and their model files remain in Google Drive.
 
 ## Project structure
 

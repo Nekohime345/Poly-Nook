@@ -7,6 +7,7 @@ type Model = {
   id?: string;
   title: string;
   creator: string;
+  creatorAvatarUrl?: string;
   category: string;
   description?: string;
   createdAt?: string;
@@ -126,7 +127,7 @@ export default function Home() {
                 <button className="quick-view" aria-label={`View details for ${model.title}`} onClick={() => setSelectedModel(model)}>↗</button>
                 <div className="card-overlay"><strong>{model.title}</strong><span>by {model.creator}</span><span>Open the details panel for files and description</span></div>
               </div>
-              <div className="card-info"><div><span className="card-category">{model.category}</span><h3>{model.title}</h3><p>by {model.creator}</p></div><div className="card-meta"><span>↓ {model.downloads}</span><span>{model.fileSize}</span><button className="view-details-button" onClick={() => setSelectedModel(model)}>View details ↗</button></div></div>
+              <div className="card-info"><div><span className="card-category">{model.category}</span><h3>{model.title}</h3><p className="creator-attribution">{model.creatorAvatarUrl && <img src={model.creatorAvatarUrl} alt="" />}by {model.creator}</p></div><div className="card-meta"><span>↓ {model.downloads}</span><span>{model.fileSize}</span><button className="view-details-button" onClick={() => setSelectedModel(model)}>View details ↗</button></div></div>
             </article>
           ))}
           {filteredModels.length === 0 && <div className="empty-state">No models found. Try another search.</div>}
@@ -150,7 +151,7 @@ export default function Home() {
           <div className="model-dialog-content">
             <div className="eyebrow"><span className="eyebrow-dot" /> {selectedModel.category}</div>
             <h2 id="model-dialog-title">{selectedModel.title}</h2>
-            <p className="model-dialog-creator">Made by {selectedModel.creator}</p>
+            <p className="model-dialog-creator creator-attribution">{selectedModel.creatorAvatarUrl && <img src={selectedModel.creatorAvatarUrl} alt="" />}Made by {selectedModel.creator}</p>
             <p className="model-dialog-description">{selectedModel.description?.trim() || "No description was added for this model."}</p>
             <dl className="model-dialog-facts">
               <div><dt>Category</dt><dd>{selectedModel.category}</dd></div>

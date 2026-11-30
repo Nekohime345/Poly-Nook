@@ -16,10 +16,6 @@ export default function SubmitPage() {
   useEffect(() => {
     const requestedChallenge = new URLSearchParams(window.location.search).get("challengeDate") ?? "";
     setChallengeDate(requestedChallenge);
-    if (!requestedChallenge) {
-      setAuthLoading(false);
-      return;
-    }
     fetch("/api/auth/session", { cache: "no-store" })
       .then((response) => response.json())
       .then((result) => {
@@ -146,18 +142,21 @@ export default function SubmitPage() {
         <h1>Give your model<br />a little <em>nook.</em></h1>
         <p className="submit-intro">Add a .blend download and, if you have one, a .glb preview. The files upload straight to Poly Nook’s Drive.</p>
         {challengeDate && !authLoading && !discordUser && <div className="challenge-signin-panel"><p>Sign in with Discord to enter this week’s challenge. Your Discord profile will be attached to your submission.</p><a className="share-button" href={`/api/auth/discord?returnTo=${encodeURIComponent(`/submit?challengeDate=${challengeDate}`)}`}>Sign in with Discord <span>↗</span></a></div>}
-        {challengeDate && discordUser && <p className="challenge-signed-in">Challenge entry will be published under <strong>{discordUser.displayName}</strong>.</p>}
+        {!challengeDate && authLoading && <p className="challenge-signed-in">Checking your Discord sign-in...</p>}
+        {!challengeDate && !authLoading && discordUser && <div className="challenge-signed-in creator-identity"><img src={discordUser.avatarUrl ?? ""} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} /><span>Sharing as <strong>{discordUser.displayName}</strong> via Discord</span></div>}
+        {!challengeDate && !authLoading && !discordUser && <div className="guest-creator-note"><span>Want your Discord profile shown with your model?</span> <a href={`/api/auth/discord?returnTo=${encodeURIComponent("/submit")}`}>Sign in with Discord</a>, or submit as a guest with a name below.</div>}
+        {challengeDate && discordUser && <div className="challenge-signed-in creator-identity"><img src={discordUser.avatarUrl ?? ""} alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} /><span>Challenge entry will be published under <strong>{discordUser.displayName}</strong>.</span></div>}
         <form className="submission-form" onSubmit={handleSubmit}>
           <label>Model title<input name="title" maxLength={100} required placeholder="e.g. Little greenhouse" /></label>
           <div className="submit-row">
-            <label>{challengeDate ? "Discord creator name" : "Your name"}<input name="creator" maxLength={80} required value={creatorName} readOnly={Boolean(challengeDate && discordUser)} onChange={(event) => setCreatorName(event.target.value)} placeholder={challengeDate ? "Sign in with Discord to fill this in" : "Name or handle"} /></label>
+            <label>{discordUser ? "Discord creator" : "Your name"}<input name="creator" maxLength={80} required value={creatorName} readOnly={Boolean(discordUser)} onChange={(event) => setCreatorName(event.target.value)} placeholder={challengeDate ? "Sign in with Discord to fill this in" : "Name or handle"} /></label>
             <label>Category<select name="category" defaultValue="Objects"><option>Objects</option><option>Characters</option><option>Scenes</option><option>Other</option></select></label>
           </div>
           <label>About this model <span className="optional">OPTIONAL</span><textarea name="description" maxLength={500} rows={3} placeholder="A few words about how you made it…" /></label>
           <label className="file-picker">Blender project <span className="required-note">REQUIRED · .BLEND · UP TO 1 GB</span><input name="sourceFile" type="file" accept=".blend" required /></label>
           <label className="file-picker">Web preview <span className="optional">OPTIONAL · .GLB · UP TO 1 GB</span><input name="previewFile" type="file" accept=".glb" /></label>
           <label>Friend invite code<input name="submissionCode" type="password" autoComplete="off" required placeholder="Ask the Poly Nook host" /></label>
-          <button className="submission-submit" type="submit" disabled={busy || Boolean(challengeDate && (authLoading || !discordUser))}>{busy ? "Uploading…" : "Upload and publish"}<span>↗</span></button>
+          <button className="submission-submit" type="submit" disabled={busy || authLoading || Boolean(challengeDate && !discordUser)}>{busy ? "Uploading…" : "Upload and publish"}<span>↗</span></button>
           <p className="submission-status" aria-live="polite">{message}</p>
           <p className="submission-footnote">Submissions publish automatically. The gallery is visible to anyone with the site link.</p>
         </form>

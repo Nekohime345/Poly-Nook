@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getDiscordSession } from "@/lib/discord-auth";
+import { discordAvatarUrl, getDiscordSession } from "@/lib/discord-auth";
 import { getGoogleDriveAccessToken, hasValidSubmissionCode } from "@/lib/google-drive";
 import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
 
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
   const description = typeof input.description === "string" ? input.description.trim().slice(0, 500) : "";
   const challengeDate = typeof input.challengeDate === "string" ? input.challengeDate : "";
   const submissionId = typeof input.submissionId === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(input.submissionId) ? input.submissionId : randomUUID();
-  const discordUser = challengeDate ? getDiscordSession(request) : null;
+  const discordUser = getDiscordSession(request);
   const creator = discordUser?.displayName ?? submittedCreator;
 
   if (!filename || !ALLOWED_EXTENSIONS.has(extension)) return jsonError("Only .blend and .glb files are accepted.", 400);
@@ -140,6 +140,7 @@ export async function POST(request: Request) {
         status: "uploading",
         ...(challengeDate ? { challengeDate } : {}),
         ...(discordUser ? { discordUserId: discordUser.discordId } : {}),
+        ...(discordUser?.avatarHash ? { creatorAvatarUrl: discordAvatarUrl(discordUser)! } : {}),
       },
     };
 

@@ -23,8 +23,8 @@ export default function PrivacyPage() {
         <p>Published model details, previews, and downloadable files are available to people who visit the gallery. Do not submit personal or confidential information, or files you do not have permission to share.</p>
 
         <h2>Discord sign-in and creator profiles</h2>
-        <p>Weekly challenge entries require Discord sign-in. Poly Nook receives the Discord account ID, username, display name, and avatar so challenge entries can be associated with a creator profile and weekly completion history. This information is stored in Cloud Firestore. Poly Nook requests only the basic identity permission and does not receive your Discord password.</p>
-        <p>Your display name, avatar, challenge submissions, and completion information may be shown publicly on Poly Nook. You can sign out at any time; contact the site owner to request removal of your profile data.</p>
+        <p>Discord sign-in is optional for regular gallery submissions and required for weekly challenge entries. When signed in, Poly Nook receives your Discord account ID, username, display name, and avatar so models can be attributed to your creator profile and challenge entries can be tracked. This information is stored in Cloud Firestore. Poly Nook requests only the basic identity permission and does not receive your Discord password.</p>
+        <p>Your display name and avatar may be shown publicly beside models you submit, along with your challenge submissions and completion information. You can sign out at any time; contact the site owner to request removal of your profile data.</p>
 
         <h2>Google Drive access</h2>
         <p>Poly Nook connects to the site owner’s Google Drive using Google’s <code>drive.file</code> permission. The connection is used to create, store, retrieve, and serve model files submitted to the gallery. Poly Nook does not ask submitters to connect their own Google accounts or access their personal Drive files.</p>

@@ -4,6 +4,7 @@ type GalleryModel = {
   id: string;
   title: string;
   creator: string;
+  creatorAvatarUrl?: string;
   category: string;
   description: string;
   createdAt: string;
@@ -37,6 +38,7 @@ export async function GET() {
         id: submissionId,
         title: properties.title ?? "Untitled model",
         creator: properties.creator ?? "Poly Nook artist",
+        ...(properties.creatorAvatarUrl ? { creatorAvatarUrl: properties.creatorAvatarUrl } : {}),
         category: properties.category ?? "Other",
         description: properties.description ?? "",
         createdAt: file.createdTime ?? "",

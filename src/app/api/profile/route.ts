@@ -1,11 +1,6 @@
 import { getDiscordSession } from "@/lib/discord-auth";
-import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig } from "@/lib/firebase-admin";
-
-function previousWeek(date: string) {
-  const parsed = new Date(`${date}T00:00:00.000Z`);
-  parsed.setUTCDate(parsed.getUTCDate() - 7);
-  return parsed.toISOString().slice(0, 10);
-}
+import { getFirestoreDatabase, hasFirebaseAdminConfig } from "@/lib/firebase-admin";
+import { getCompletedChallengeWeeks, getCurrentChallengeStreak } from "@/lib/challenge-stats";
 
 export async function GET(request: Request) {
   const session = getDiscordSession(request);
@@ -20,15 +15,7 @@ export async function GET(request: Request) {
       profileReference.collection("submissions").orderBy("submittedAt", "desc").limit(50).get(),
     ]);
     const profile = profileSnapshot.data() ?? {};
-    const completedWeeks = Array.isArray(profile.completedWeeks) ? profile.completedWeeks.filter((week: unknown): week is string => typeof week === "string") : [];
-    const completedSet = new Set(completedWeeks);
-    let cursor = getManilaChallengeWeekKey();
-    if (!completedSet.has(cursor)) cursor = previousWeek(cursor);
-    let currentStreak = 0;
-    while (completedSet.has(cursor) && currentStreak < 260) {
-      currentStreak += 1;
-      cursor = previousWeek(cursor);
-    }
+    const completedWeeks = getCompletedChallengeWeeks(profile.completedWeeks);
 
     const submissions = submissionsSnapshot.docs.map((document) => {
       const data = document.data();
@@ -51,8 +38,8 @@ export async function GET(request: Request) {
         username: session.username,
         displayName: profile.displayName ?? session.displayName,
         avatarUrl: profile.avatarUrl ?? (session.avatarHash ? `https://cdn.discordapp.com/avatars/${session.discordId}/${session.avatarHash}.png?size=128` : null),
-        completedWeeks: completedSet.size,
-        currentStreak,
+        completedWeeks: completedWeeks.length,
+        currentStreak: getCurrentChallengeStreak(completedWeeks),
         submissions,
       },
     }, { headers: { "Cache-Control": "no-store" } });

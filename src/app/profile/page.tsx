@@ -1,6 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
+
+type ViewerProps = { src: string; alt: string; className?: string; loading?: "lazy"; "camera-controls"?: boolean; "auto-rotate"?: boolean; "shadow-intensity"?: string };
+const ModelViewer = "model-viewer" as unknown as ComponentType<ViewerProps>;
+
+type CreatorModel = {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  createdAt: string;
+  fileSize?: string;
+  previewUrl: string | null;
+  downloadUrl: string | null;
+};
 
 type ProfileData = {
   discordId: string;
@@ -26,6 +41,8 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
+  const [creatorModels, setCreatorModels] = useState<CreatorModel[]>([]);
+  const [modelsLoading, setModelsLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/profile", { cache: "no-store" })
@@ -34,7 +51,16 @@ export default function ProfilePage() {
         if (!response.ok) throw new Error(result.error || "Could not load your profile.");
         return result;
       })
-      .then((result) => setProfile(result.profile))
+      .then(async (result) => {
+        setProfile(result.profile);
+        try {
+          const response = await fetch("/api/profile/models", { cache: "no-store" });
+          const modelResult = await response.json();
+          if (response.ok) setCreatorModels(modelResult.models);
+        } finally {
+          setModelsLoading(false);
+        }
+      })
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load your profile."))
       .finally(() => setLoading(false));
   }, []);
@@ -49,7 +75,7 @@ export default function ProfilePage() {
     <main className="challenge-page profile-page">
       <header className="topbar submit-topbar">
         <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/">Back to gallery <span aria-hidden="true">↗</span></a>
+        <a className="submit-back" href="/leaderboard">Leaderboard <span aria-hidden="true">↗</span></a>
       </header>
       <section className="profile-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> YOUR CREATOR PROFILE</div>
@@ -63,6 +89,16 @@ export default function ProfilePage() {
             <article><span>WEEKLY CHALLENGES</span><strong>{profile.completedWeeks}</strong><p>completed</p></article>
             <article><span>CURRENT STREAK</span><strong>{profile.currentStreak}</strong><p>{profile.currentStreak === 1 ? "week" : "weeks"} in a row</p></article>
           </div>
+          <section className="profile-models">
+            <div className="eyebrow muted-eyebrow">YOUR GALLERY WORK</div>
+            <h2>Models <em>you shared.</em></h2>
+            {modelsLoading ? <p className="challenge-empty-note">Loading your published models...</p> : creatorModels.length === 0 ? <p className="challenge-empty-note">Your Discord-attributed gallery models will appear here when you share them while signed in.</p> : <div className="profile-model-grid">
+              {creatorModels.map((model) => <article className="profile-model-card" key={model.id}>
+                <div className="profile-model-preview">{model.previewUrl ? <ModelViewer className="model-viewer" src={model.previewUrl} alt={`3D preview of ${model.title}`} camera-controls auto-rotate loading="lazy" shadow-intensity="0.8" /> : <span>{model.category}</span>}</div>
+                <div className="profile-model-info"><span className="card-category">{model.category}</span><h3>{model.title}</h3><p>{model.fileSize || "Blender project"}</p>{model.downloadUrl && <a className="model-download-button" href={model.downloadUrl}>Download .blend <span>↓</span></a>}</div>
+              </article>)}
+            </div>}
+          </section>
           <section className="profile-builds">
             <div className="eyebrow muted-eyebrow">YOUR COMMUNITY BUILDS</div>
             <h2>Challenge <em>history.</em></h2>

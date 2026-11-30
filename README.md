@@ -18,6 +18,7 @@ The gallery is public. Model submissions are available to people with the privat
 - Store submissions in Google Drive, organized into a folder for each model.
 - Publish a weekly Blender challenge and collect challenge entries on the website.
 - Sign in with Discord to track creator profiles, challenge completions, and weekly streaks.
+- Browse the public creator leaderboard and see a creator's own published models on their profile.
 
 Submissions are published automatically. The owner’s Google Drive connection is used for storage; submitters do not need to connect their own Drive accounts.
 
@@ -66,6 +67,8 @@ After changing Vercel environment variables, redeploy the project. Google OAuth 
 ## Weekly challenges
 
 The public challenge page is `/challenge`; its archive of completed weekly prompts and submissions is `/challenges`. Challenge weeks run from Monday 08:00 through the following Monday 07:59 Manila time, matching Kite's Monday `0 0 * * 1` UTC schedule. Kite can publish the weekly prompt with `POST /api/challenges`, using `Authorization: Bearer <KITE_CHALLENGE_SECRET>` and a JSON body containing `title`, `prompt`, optional `rules` and `inspiration`, and an optional `challengeDate` (`YYYY-MM-DD`, the Monday starting the challenge week). A week can only be created once; if the endpoint returns `created: false`, Kite should not announce it as a new challenge. For end-to-end testing only, include `"testMode": true` to replace the current challenge and return `created: true` on each run; remove that flag after testing to prevent repeated overwrites and Discord announcements. Challenge submissions are stored in Firestore and their model files remain in Google Drive.
+
+The public leaderboard is `/leaderboard`; creators rank by challenge weeks completed, with current streak as the tiebreaker. A signed-in creator's `/profile` also shows their published gallery models and challenge history. Model files submitted while signed in are associated with that Discord account; older or guest submissions remain attributed by the name entered in the submission form.
 
 Creator profiles use Discord OAuth with the `identify` scope. In the Discord Developer Portal, open your application's **OAuth2** settings and add these redirect URLs:
 

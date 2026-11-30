@@ -59,12 +59,13 @@ export async function GET(request: Request) {
       models.set(properties.submissionId, model);
     }
 
-    const publishedModels = Array.from(models.values()).filter((model) => model.downloadId).slice(0, 24).map((model) => ({
+    const allPublishedModels = Array.from(models.values()).filter((model) => model.downloadId);
+    const publishedModels = allPublishedModels.slice(0, 24).map((model) => ({
       ...model,
       previewUrl: model.previewId ? `/api/google-drive/file/${encodeURIComponent(model.previewId)}` : null,
       downloadUrl: model.downloadId ? `/api/google-drive/file/${encodeURIComponent(model.downloadId)}?download=1` : null,
     }));
-    return Response.json({ models: publishedModels }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ models: publishedModels, totalModels: allPublishedModels.length }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Loading creator models failed", error instanceof Error ? error.message : "unknown error");
     return Response.json({ error: "Could not load your models." }, { status: 503, headers: { "Cache-Control": "no-store" } });

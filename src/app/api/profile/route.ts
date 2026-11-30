@@ -38,6 +38,7 @@ export async function GET(request: Request) {
         username: session.username,
         displayName: profile.displayName ?? session.displayName,
         avatarUrl: profile.avatarUrl ?? (session.avatarHash ? `https://cdn.discordapp.com/avatars/${session.discordId}/${session.avatarHash}.png?size=128` : null),
+        joinedAt: profile.createdAt?.toDate?.().toISOString() ?? null,
         completedWeeks: completedWeeks.length,
         currentStreak: getCurrentChallengeStreak(completedWeeks),
         submissions,

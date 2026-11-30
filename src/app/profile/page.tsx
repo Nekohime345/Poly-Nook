@@ -22,6 +22,7 @@ type ProfileData = {
   username: string;
   displayName: string;
   avatarUrl: string | null;
+  joinedAt: string | null;
   completedWeeks: number;
   currentStreak: number;
   submissions: Array<{
@@ -43,6 +44,7 @@ export default function ProfilePage() {
   const [signingOut, setSigningOut] = useState(false);
   const [creatorModels, setCreatorModels] = useState<CreatorModel[]>([]);
   const [modelsLoading, setModelsLoading] = useState(true);
+  const [totalModels, setTotalModels] = useState(0);
 
   useEffect(() => {
     fetch("/api/profile", { cache: "no-store" })
@@ -56,7 +58,10 @@ export default function ProfilePage() {
         try {
           const response = await fetch("/api/profile/models", { cache: "no-store" });
           const modelResult = await response.json();
-          if (response.ok) setCreatorModels(modelResult.models);
+          if (response.ok) {
+            setCreatorModels(modelResult.models);
+            setTotalModels(modelResult.totalModels ?? modelResult.models.length);
+          }
         } finally {
           setModelsLoading(false);
         }
@@ -78,13 +83,28 @@ export default function ProfilePage() {
         {loading ? <p className="profile-status">Loading your profile…</p> : profile ? <>
           <div className="profile-heading">
             {profile.avatarUrl ? <img className="profile-avatar" src={profile.avatarUrl} alt="" /> : <div className="profile-avatar profile-avatar-fallback">{profile.displayName.slice(0, 1).toUpperCase()}</div>}
-            <div><h1>{profile.displayName}</h1><p>@{profile.username} · Discord</p></div>
+            <div><h1>{profile.displayName}</h1><p>@{profile.username} · Discord</p>{profile.joinedAt && <p>Member since {new Date(profile.joinedAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</p>}</div>
             <button className="profile-signout" onClick={signOut} disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button>
           </div>
           <div className="profile-stats">
             <article><span>WEEKLY CHALLENGES</span><strong>{profile.completedWeeks}</strong><p>completed</p></article>
             <article><span>CURRENT STREAK</span><strong>{profile.currentStreak}</strong><p>{profile.currentStreak === 1 ? "week" : "weeks"} in a row</p></article>
+            <article><span>MODELS SHARED</span><strong>{modelsLoading ? "—" : totalModels}</strong><p>in the gallery</p></article>
           </div>
+          <section className="profile-achievements">
+            <div className="eyebrow muted-eyebrow">LITTLE MILESTONES</div>
+            <h2>Your <em>achievements.</em></h2>
+            <div className="achievement-grid">
+              {[
+                { name: "First model", detail: "Share your first gallery model", earned: totalModels >= 1, mark: "01" },
+                { name: "Challenge maker", detail: "Submit your first weekly entry", earned: profile.submissions.length >= 1, mark: "02" },
+                { name: "Four week streak", detail: "Join four challenges in a row", earned: profile.currentStreak >= 4, mark: "04" },
+                { name: "Nook regular", detail: "Complete twelve challenge weeks", earned: profile.completedWeeks >= 12, mark: "12" },
+              ].map((badge) => <article className={`achievement-card ${badge.earned ? "achievement-earned" : ""}`} key={badge.name}>
+                <span className="achievement-mark">{badge.mark}</span><div><h3>{badge.name}</h3><p>{badge.detail}</p><span className="achievement-state">{badge.earned ? "UNLOCKED" : "IN PROGRESS"}</span></div>
+              </article>)}
+            </div>
+          </section>
           <section className="profile-models">
             <div className="eyebrow muted-eyebrow">YOUR GALLERY WORK</div>
             <h2>Models <em>you shared.</em></h2>

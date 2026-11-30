@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { getDiscordSession } from "@/lib/discord-auth";
 import { getGoogleDriveAccessToken, hasValidSubmissionCode } from "@/lib/google-drive";
 import { getFirestoreDatabase, getManilaChallengeWeekKey, hasFirebaseAdminConfig, isDateKey } from "@/lib/firebase-admin";
 
@@ -89,11 +90,13 @@ export async function POST(request: Request) {
   const extension = filename.toLowerCase().match(/\.(blend|glb)$/)?.[0] ?? "";
   const size = typeof input.size === "number" ? input.size : 0;
   const title = typeof input.title === "string" ? input.title.trim().slice(0, 100) : "";
-  const creator = typeof input.creator === "string" ? input.creator.trim().slice(0, 80) : "";
+  const submittedCreator = typeof input.creator === "string" ? input.creator.trim().slice(0, 80) : "";
   const category = typeof input.category === "string" ? input.category.trim().slice(0, 40) : "Other";
   const description = typeof input.description === "string" ? input.description.trim().slice(0, 500) : "";
   const challengeDate = typeof input.challengeDate === "string" ? input.challengeDate : "";
   const submissionId = typeof input.submissionId === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(input.submissionId) ? input.submissionId : randomUUID();
+  const discordUser = challengeDate ? getDiscordSession(request) : null;
+  const creator = discordUser?.displayName ?? submittedCreator;
 
   if (!filename || !ALLOWED_EXTENSIONS.has(extension)) return jsonError("Only .blend and .glb files are accepted.", 400);
   if (!size || size > MAX_UPLOAD_BYTES) return jsonError("Each file must be smaller than 1 GB.", 400);
@@ -103,6 +106,7 @@ export async function POST(request: Request) {
   }
 
   if (challengeDate) {
+    if (!discordUser) return jsonError("Sign in with Discord before submitting to the weekly challenge.", 401);
     if (challengeDate !== getManilaChallengeWeekKey()) return jsonError("This challenge is no longer accepting submissions.", 409);
     if (!hasFirebaseAdminConfig()) return jsonError("Challenge submissions are not connected yet.", 503);
     try {
@@ -135,6 +139,7 @@ export async function POST(request: Request) {
         description: description.slice(0, 120),
         status: "uploading",
         ...(challengeDate ? { challengeDate } : {}),
+        ...(discordUser ? { discordUserId: discordUser.discordId } : {}),
       },
     };
 

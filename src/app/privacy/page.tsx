@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <article className="policy-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> YOUR INFORMATION</div>
         <h1>Privacy <em>policy.</em></h1>
-        <p className="policy-updated">Last updated November 27, 2026</p>
+        <p className="policy-updated">Last updated November 30, 2026</p>
 
         <h2>About Poly Nook</h2>
         <p>Poly Nook is a small gallery for sharing 3D models. The gallery is public, and model submissions are published automatically.</p>
@@ -21,6 +21,10 @@ export default function PrivacyPage() {
         <h2>Information submitted to the gallery</h2>
         <p>When someone submits a model, Poly Nook stores the name or handle they provide, the model title, category, optional description, and the uploaded Blender project and optional GLB preview. These files and details are stored in the site owner’s Google Drive.</p>
         <p>Published model details, previews, and downloadable files are available to people who visit the gallery. Do not submit personal or confidential information, or files you do not have permission to share.</p>
+
+        <h2>Discord sign-in and creator profiles</h2>
+        <p>Weekly challenge entries require Discord sign-in. Poly Nook receives the Discord account ID, username, display name, and avatar so challenge entries can be associated with a creator profile and weekly completion history. This information is stored in Cloud Firestore. Poly Nook requests only the basic identity permission and does not receive your Discord password.</p>
+        <p>Your display name, avatar, challenge submissions, and completion information may be shown publicly on Poly Nook. You can sign out at any time; contact the site owner to request removal of your profile data.</p>
 
         <h2>Google Drive access</h2>
         <p>Poly Nook connects to the site owner’s Google Drive using Google’s <code>drive.file</code> permission. The connection is used to create, store, retrieve, and serve model files submitted to the gallery. Poly Nook does not ask submitters to connect their own Google accounts or access their personal Drive files.</p>

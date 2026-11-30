@@ -17,6 +17,7 @@ The gallery is public. Model submissions are available to people with the privat
 - Submit a `.blend` file and optional `.glb` preview through the website.
 - Store submissions in Google Drive, organized into a folder for each model.
 - Publish a weekly Blender challenge and collect challenge entries on the website.
+- Sign in with Discord to track creator profiles, challenge completions, and weekly streaks.
 
 Submissions are published automatically. The owner’s Google Drive connection is used for storage; submitters do not need to connect their own Drive accounts.
 
@@ -65,6 +66,22 @@ After changing Vercel environment variables, redeploy the project. Google OAuth 
 ## Weekly challenges
 
 The public challenge page is `/challenge`; its archive of completed weekly prompts and submissions is `/challenges`. Challenge weeks run from Monday 08:00 through the following Monday 07:59 Manila time, matching Kite's Monday `0 0 * * 1` UTC schedule. Kite can publish the weekly prompt with `POST /api/challenges`, using `Authorization: Bearer <KITE_CHALLENGE_SECRET>` and a JSON body containing `title`, `prompt`, optional `rules` and `inspiration`, and an optional `challengeDate` (`YYYY-MM-DD`, the Monday starting the challenge week). A week can only be created once; if the endpoint returns `created: false`, Kite should not announce it as a new challenge. For end-to-end testing only, include `"testMode": true` to replace the current challenge and return `created: true` on each run; remove that flag after testing to prevent repeated overwrites and Discord announcements. Challenge submissions are stored in Firestore and their model files remain in Google Drive.
+
+Creator profiles use Discord OAuth with the `identify` scope. In the Discord Developer Portal, open your application's **OAuth2** settings and add these redirect URLs:
+
+- Local: `http://localhost:3000/api/auth/discord/callback`
+- Production: `https://poly-nook.vercel.app/api/auth/discord/callback`
+
+Set the following server-side environment variables in Vercel (Production and Preview as needed), and in `.env.local` for local development:
+
+| Variable | Value |
+| --- | --- |
+| `DISCORD_CLIENT_ID` | Application ID from the Discord Developer Portal |
+| `DISCORD_CLIENT_SECRET` | Client secret from the Discord Developer Portal; keep it private |
+| `DISCORD_OAUTH_REDIRECT_URI` | The exact callback URL for that environment |
+| `DISCORD_SESSION_SECRET` | A private random string with at least 32 characters |
+
+Do not send secrets in chat or commit them to GitHub. After setting Vercel variables, redeploy. Signed-in creators can view `/profile`; weekly challenge submissions require Discord sign-in and are recorded against the creator's Discord account in Firestore. Standard gallery submissions continue to use the existing submission code.
 
 ## Project structure
 

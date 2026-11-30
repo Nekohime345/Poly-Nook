@@ -58,10 +58,6 @@ export default function ChallengesArchivePage() {
 
   return (
     <main className="challenge-page archive-page">
-      <header className="topbar submit-topbar">
-        <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/challenge">Current challenge <span aria-hidden="true">↗</span></a>
-      </header>
       <section className="archive-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> THE CHALLENGE SHELF</div>
         <h1>Past weeks,<br /><em>made real.</em></h1>

@@ -67,11 +67,6 @@ export default function Home() {
 
   return (
     <main>
-      <header className="topbar">
-        <a className="brand" href="#top" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <nav className="top-links" aria-label="Main navigation"><a href="#gallery">Explore</a><a href="/challenge">Weekly challenge</a><a href="/challenges">Past challenges</a><a href="/leaderboard">Leaderboard</a><a href="/profile">Profile</a></nav>
-        <a className="submit-button" href="/submit">Share a model <span aria-hidden="true">↗</span></a>
-      </header>
 
       <section className="hero" id="top">
         <div className="hero-copy">

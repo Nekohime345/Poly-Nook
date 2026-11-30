@@ -133,10 +133,6 @@ export default function SubmitPage() {
 
   return (
     <main className="submit-page">
-      <header className="topbar submit-topbar">
-        <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/profile">Profile <span>↗</span></a>
-      </header>
       <section className="submit-wrap">
         <div className="eyebrow"><span className="eyebrow-dot" /> SHARE YOUR WORK</div>
         <h1>Give your model<br />a little <em>nook.</em></h1>

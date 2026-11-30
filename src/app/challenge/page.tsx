@@ -48,10 +48,6 @@ export default function ChallengePage() {
 
   return (
     <main className="challenge-page">
-      <header className="topbar submit-topbar">
-        <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/profile">Profile <span aria-hidden="true">↗</span></a>
-      </header>
       <section className="challenge-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> THE WEEKLY BLENDER CHALLENGE</div>
         {loading ? <div className="challenge-empty"><h1>Checking the <em>prompt…</em></h1><p>Looking for this week’s challenge.</p></div> : challenge ? <>

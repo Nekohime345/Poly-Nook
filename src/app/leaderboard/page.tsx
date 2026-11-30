@@ -31,10 +31,6 @@ export default function LeaderboardPage() {
 
   return (
     <main className="challenge-page profile-page leaderboard-page">
-      <header className="topbar submit-topbar">
-        <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/profile">Your profile <span aria-hidden="true">↗</span></a>
-      </header>
       <section className="profile-content leaderboard-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> THE COMMUNITY</div>
         <h1 className="leaderboard-title">Creators <em>in a row.</em></h1>

@@ -73,10 +73,6 @@ export default function ProfilePage() {
 
   return (
     <main className="challenge-page profile-page">
-      <header className="topbar submit-topbar">
-        <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/leaderboard">Leaderboard <span aria-hidden="true">↗</span></a>
-      </header>
       <section className="profile-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> YOUR CREATOR PROFILE</div>
         {loading ? <p className="profile-status">Loading your profile…</p> : profile ? <>

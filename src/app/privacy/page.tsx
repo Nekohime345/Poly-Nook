@@ -6,10 +6,6 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <main className="policy-page">
-      <header className="topbar submit-topbar">
-        <a className="brand" href="/" aria-label="Poly Nook home"><span className="brand-mark">p</span>poly nook<span className="brand-period">.</span></a>
-        <a className="submit-back" href="/">Back to gallery <span aria-hidden="true">↗</span></a>
-      </header>
       <article className="policy-content">
         <div className="eyebrow"><span className="eyebrow-dot" /> YOUR INFORMATION</div>
         <h1>Privacy <em>policy.</em></h1>

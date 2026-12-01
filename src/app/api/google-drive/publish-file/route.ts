@@ -1,4 +1,5 @@
 import { getGoogleDriveAccessToken, hasValidSubmissionCode } from "@/lib/google-drive";
+import { getDiscordSession } from "@/lib/discord-auth";
 
 export async function POST(request: Request) {
   let input: Record<string, unknown>;
@@ -8,8 +9,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "Send a file ID and submission code." }, { status: 400 });
   }
 
-  if (!hasValidSubmissionCode(input.submissionCode)) return Response.json({ error: "The submission code is missing or incorrect." }, { status: 401 });
   if (typeof input.fileId !== "string" || !/^[a-zA-Z0-9_-]{10,200}$/.test(input.fileId)) return Response.json({ error: "Invalid Drive file ID." }, { status: 400 });
+  const discordUser = getDiscordSession(request);
+  const hasSubmissionCode = hasValidSubmissionCode(input.submissionCode);
+  if (!hasSubmissionCode && !discordUser) return Response.json({ error: "Sign in with Discord or provide the submission code." }, { status: 401 });
 
   try {
     const accessToken = await getGoogleDriveAccessToken();
@@ -18,6 +21,7 @@ export async function POST(request: Request) {
     });
     const file = await fileResponse.json();
     if (!fileResponse.ok || file.appProperties?.polyNook !== "model") return Response.json({ error: "This file is not a Poly Nook submission." }, { status: 404 });
+    if (!hasSubmissionCode && file.appProperties?.discordUserId !== discordUser?.discordId) return Response.json({ error: "This model is not linked to your Discord account." }, { status: 403 });
 
     const updateResponse = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(input.fileId)}?fields=id,appProperties`, {
       method: "PATCH",

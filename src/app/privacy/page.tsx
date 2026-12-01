@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         <p>Poly Nook is a small gallery for sharing 3D models. The gallery is public, and model submissions are published automatically.</p>
 
         <h2>Information submitted to the gallery</h2>
-        <p>When someone submits a model, Poly Nook stores the name or handle they provide, the model title, category, optional description, and the uploaded Blender project and optional GLB preview. These files and details are stored in the site owner’s Google Drive.</p>
+        <p>When someone submits a model, Poly Nook stores the name or Discord identity associated with the submission, the model title, category, optional description, and the uploaded Blender project and optional GLB preview. A GLTF preview and its selected resource files are converted to one GLB in the submitter’s browser before upload. The published files and details are stored in the site owner’s Google Drive.</p>
         <p>Published model details, previews, and downloadable files are available to people who visit the gallery. Do not submit personal or confidential information, or files you do not have permission to share.</p>
 
         <h2>Discord sign-in and creator profiles</h2>

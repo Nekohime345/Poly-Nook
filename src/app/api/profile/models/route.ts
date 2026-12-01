@@ -18,6 +18,7 @@ type CreatorModel = {
   downloadId?: string;
   previewId?: string;
   fileSize?: string;
+  challengeDate?: string;
 };
 
 export async function GET(request: Request) {
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
 
   try {
     const accessToken = await getGoogleDriveAccessToken();
-    const query = `appProperties has { key='discordUserId' and value='${user.discordId}' } and appProperties has { key='status' and value='published' } and trashed=false`;
+    const query = `appProperties has { key='polyNook' and value='model' } and appProperties has { key='discordUserId' and value='${user.discordId}' } and appProperties has { key='status' and value='published' } and trashed=false`;
     const params = new URLSearchParams({
       q: query,
       orderBy: "createdTime desc",
@@ -50,6 +51,7 @@ export async function GET(request: Request) {
         category: properties.category ?? "Other",
         description: properties.description ?? "",
         createdAt: file.createdTime ?? "",
+        ...(properties.challengeDate ? { challengeDate: properties.challengeDate } : {}),
       };
       if (properties.role === "preview") model.previewId = file.id;
       if (properties.role === "source") {

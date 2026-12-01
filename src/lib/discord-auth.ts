@@ -37,6 +37,27 @@ export function createDiscordSessionToken(user: Omit<DiscordSession, "expiresAt"
   return `${encodedPayload}.${signature}`;
 }
 
+export function createDiscordUploadPermit(discordId: string, uploadUrl: string) {
+  const payload = Buffer.from(JSON.stringify({ discordId, uploadUrl, expiresAt: Math.floor(Date.now() / 1000) + 2 * 60 * 60 })).toString("base64url");
+  const signature = createHmac("sha256", getSessionSecret()).update(payload).digest("base64url");
+  return `${payload}.${signature}`;
+}
+
+export function verifyDiscordUploadPermit(discordId: string, uploadUrl: string, permit: string | null) {
+  if (!permit) return false;
+  const [payload, providedSignature, extra] = permit.split(".");
+  if (!payload || !providedSignature || extra) return false;
+  try {
+    const expectedSignature = createHmac("sha256", getSessionSecret()).update(payload).digest();
+    const providedBuffer = Buffer.from(providedSignature, "base64url");
+    if (expectedSignature.length !== providedBuffer.length || !timingSafeEqual(expectedSignature, providedBuffer)) return false;
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { discordId?: unknown; uploadUrl?: unknown; expiresAt?: unknown };
+    return parsed.discordId === discordId && parsed.uploadUrl === uploadUrl && typeof parsed.expiresAt === "number" && parsed.expiresAt > Math.floor(Date.now() / 1000);
+  } catch {
+    return false;
+  }
+}
+
 export function getDiscordSession(request: Request): DiscordSession | null {
   const token = getRequestCookie(request, DISCORD_SESSION_COOKIE);
   if (!token) return null;

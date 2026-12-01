@@ -1,4 +1,5 @@
 import { getGoogleDriveAccessToken, hasValidSubmissionCode } from "@/lib/google-drive";
+import { getDiscordSession, verifyDiscordUploadPermit } from "@/lib/discord-auth";
 
 const MAX_CHUNK_BYTES = 4 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024;
@@ -8,11 +9,12 @@ function jsonError(message: string, status: number) {
 }
 
 export async function PUT(request: Request) {
-  if (!hasValidSubmissionCode(request.headers.get("x-poly-nook-submission-code"))) {
-    return jsonError("The submission code is missing or incorrect.", 401);
-  }
-
   const sessionValue = request.headers.get("x-poly-nook-upload-url");
+  const discordSession = getDiscordSession(request);
+  const hasSubmissionCode = hasValidSubmissionCode(request.headers.get("x-poly-nook-submission-code"));
+  const hasUploadPermit = discordSession && verifyDiscordUploadPermit(discordSession.discordId, sessionValue ?? "", request.headers.get("x-poly-nook-upload-authorization"));
+  if (!hasSubmissionCode && !hasUploadPermit) return jsonError("The submission code or signed upload permission is missing or invalid.", 401);
+
   const contentRange = request.headers.get("content-range") ?? "";
   let sessionUrl: URL;
   try {
@@ -24,7 +26,7 @@ export async function PUT(request: Request) {
   if (
     sessionUrl.protocol !== "https:" ||
     sessionUrl.hostname !== "www.googleapis.com" ||
-    sessionUrl.pathname !== "/upload/drive/v3/files" ||
+    !(sessionUrl.pathname === "/upload/drive/v3/files" || /^\/upload\/drive\/v3\/files\/[a-zA-Z0-9_-]+$/.test(sessionUrl.pathname)) ||
     sessionUrl.searchParams.get("uploadType") !== "resumable" ||
     !sessionUrl.searchParams.has("upload_id")
   ) {

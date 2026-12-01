@@ -12,7 +12,7 @@ The gallery is public. Model submissions are available to people with the privat
 
 - Browse and search a curated gallery by category.
 - Open a model details panel with its creator, description, category, and file information.
-- Interactively preview models when a GLB preview is available.
+- Interactively preview models when a GLB preview is available; GLTF previews are converted to GLB in the submitter's browser.
 - Download the original `.blend` project.
 - Submit a `.blend` file and optional `.glb` preview through the website.
 - Store submissions in Google Drive, organized into a folder for each model.
@@ -69,6 +69,8 @@ After changing Vercel environment variables, redeploy the project. Google OAuth 
 The public challenge page is `/challenge`; its archive of completed weekly prompts and submissions is `/challenges`. Challenge weeks run from Monday 08:00 through the following Monday 07:59 Manila time, matching Kite's Monday `0 0 * * 1` UTC schedule. Kite can publish the weekly prompt with `POST /api/challenges`, using `Authorization: Bearer <KITE_CHALLENGE_SECRET>` and a JSON body containing `title`, `prompt`, optional `rules` and `inspiration`, and an optional `challengeDate` (`YYYY-MM-DD`, the Monday starting the challenge week). A week can only be created once; if the endpoint returns `created: false`, Kite should not announce it as a new challenge. For end-to-end testing only, include `"testMode": true` to replace the current challenge and return `created: true` on each run; remove that flag after testing to prevent repeated overwrites and Discord announcements. Challenge submissions are stored in Firestore and their model files remain in Google Drive.
 
 The public leaderboard is `/leaderboard`; creators rank by challenge weeks completed, with current streak as the tiebreaker. A signed-in creator's `/profile` also shows their published gallery models and challenge history. Model files submitted while signed in are associated with that Discord account; older or guest submissions remain attributed by the name entered in the submission form.
+
+Signed-in creators can edit model details, replace their `.blend` or GLB preview, or remove their submissions from their profile. Guest submissions stay public under the entered name but are not linked to a profile and cannot be managed from Poly Nook. To preview a `.gltf`, select it and all referenced `.bin` and texture files together; the browser converts the selected scene to a single `.glb` before uploading it. No third-party converter is used.
 
 Creator profiles use Discord OAuth with the `identify` scope. In the Discord Developer Portal, open your application's **OAuth2** settings and add these redirect URLs:
 

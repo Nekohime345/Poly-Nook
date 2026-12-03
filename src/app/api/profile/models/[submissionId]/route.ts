@@ -133,6 +133,19 @@ export async function DELETE(request: Request, context: RouteContext<"/api/profi
     }
 
     if (challengeDate) await deleteChallengeRecord(user.discordId, submissionId, challengeDate);
+    if (hasFirebaseAdminConfig()) {
+      try {
+        const database = getFirestoreDatabase();
+        const collections = await database.collection("users").doc(user.discordId).collection("modelCollections").where("modelIds", "array-contains", submissionId).get();
+        if (!collections.empty) {
+          const batch = database.batch();
+          collections.docs.forEach((document) => batch.update(document.ref, { modelIds: FieldValue.arrayRemove(submissionId), updatedAt: FieldValue.serverTimestamp() }));
+          await batch.commit();
+        }
+      } catch (reason) {
+        console.error("Removing a deleted model from collections failed", reason instanceof Error ? reason.message : "unknown error");
+      }
+    }
     return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Removing creator model failed", error instanceof Error ? error.message : "unknown error");

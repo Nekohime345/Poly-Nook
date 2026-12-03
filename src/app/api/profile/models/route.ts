@@ -62,7 +62,7 @@ export async function GET(request: Request) {
     }
 
     const allPublishedModels = Array.from(models.values()).filter((model) => model.downloadId);
-    const publishedModels = allPublishedModels.slice(0, 24).map((model) => ({
+    const publishedModels = allPublishedModels.map((model) => ({
       ...model,
       previewUrl: model.previewId ? `/api/google-drive/file/${encodeURIComponent(model.previewId)}` : null,
       downloadUrl: model.downloadId ? `/api/google-drive/file/${encodeURIComponent(model.downloadId)}?download=1` : null,

@@ -19,6 +19,7 @@ The gallery is public. Model submissions are available to people with the privat
 - Publish a weekly Blender challenge and collect challenge entries on the website.
 - Sign in with Discord to track creator profiles, challenge completions, and weekly streaks.
 - Browse the public creator leaderboard and see a creator's own published models on their profile.
+- Create private model collections on your profile to group related posts and manage them together.
 
 Submissions are published automatically. The owner’s Google Drive connection is used for storage; submitters do not need to connect their own Drive accounts.
 
@@ -71,6 +72,8 @@ The public challenge page is `/challenge`; its archive of completed weekly promp
 The public leaderboard is `/leaderboard`; creators rank by challenge weeks completed, with current streak as the tiebreaker. A signed-in creator's `/profile` also shows their published gallery models and challenge history. Model files submitted while signed in are associated with that Discord account; older or guest submissions remain attributed by the name entered in the submission form.
 
 Signed-in creators can edit model details, replace their `.blend` or GLB preview, or remove their submissions from their profile. Guest submissions stay public under the entered name but are not linked to a profile and cannot be managed from Poly Nook. To preview a `.gltf`, select it and all referenced `.bin` and texture files together; the browser converts the selected scene to a single `.glb` before uploading it. No third-party converter is used.
+
+Signed-in creators can also create private collections from their profile, add their published models to multiple collections, and filter the model list by collection. Collections store references in Firestore and do not copy model files in Google Drive.
 
 Creator profiles use Discord OAuth with the `identify` scope. In the Discord Developer Portal, open your application's **OAuth2** settings and add these redirect URLs:
 

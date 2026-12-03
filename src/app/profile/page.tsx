@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { convertGltfToGlb } from "@/lib/gltf-to-glb";
 
@@ -20,6 +20,8 @@ type CreatorModel = {
   previewUrl: string | null;
   downloadUrl: string | null;
 };
+
+type ModelCollection = { id: string; name: string; modelIds: string[]; createdAt: string | null; updatedAt: string | null };
 
 type ProfileData = {
   discordId: string;
@@ -53,6 +55,13 @@ export default function ProfilePage() {
   const [modelDraft, setModelDraft] = useState({ title: "", category: "Objects", description: "" });
   const [savingModelId, setSavingModelId] = useState<string | null>(null);
   const [modelActionMessage, setModelActionMessage] = useState("");
+  const [collections, setCollections] = useState<ModelCollection[]>([]);
+  const [collectionsLoading, setCollectionsLoading] = useState(true);
+  const [collectionMessage, setCollectionMessage] = useState("");
+  const [collectionFormOpen, setCollectionFormOpen] = useState(false);
+  const [editingCollectionId, setEditingCollectionId] = useState<string | null>(null);
+  const [collectionDraft, setCollectionDraft] = useState({ name: "", modelIds: [] as string[] });
+  const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
   const replacementBlendRef = useRef<HTMLInputElement>(null);
   const replacementPreviewRef = useRef<HTMLInputElement>(null);
 
@@ -66,14 +75,20 @@ export default function ProfilePage() {
       .then(async (result) => {
         setProfile(result.profile);
         try {
-          const response = await fetch("/api/profile/models", { cache: "no-store" });
-          const modelResult = await response.json();
-          if (response.ok) {
+          const [modelsResponse, collectionsResponse] = await Promise.all([
+            fetch("/api/profile/models", { cache: "no-store" }),
+            fetch("/api/profile/collections", { cache: "no-store" }),
+          ]);
+          const [modelResult, collectionResult] = await Promise.all([modelsResponse.json(), collectionsResponse.json()]);
+          if (modelsResponse.ok) {
             setCreatorModels(modelResult.models);
             setTotalModels(modelResult.totalModels ?? modelResult.models.length);
           }
+          if (collectionsResponse.ok) setCollections(collectionResult.collections);
+          else if (collectionsResponse.status !== 503) setCollectionMessage(collectionResult.error || "Could not load collections.");
         } finally {
           setModelsLoading(false);
+          setCollectionsLoading(false);
         }
       })
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "Could not load your profile."))
@@ -84,6 +99,57 @@ export default function ProfilePage() {
     setSigningOut(true);
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.assign("/");
+  }
+
+  function startCollection() {
+    setEditingCollectionId(null);
+    setCollectionDraft({ name: "", modelIds: [] });
+    setCollectionMessage("");
+    setCollectionFormOpen(true);
+  }
+
+  function editCollection(collection: ModelCollection) {
+    setEditingCollectionId(collection.id);
+    setCollectionDraft({ name: collection.name, modelIds: collection.modelIds });
+    setCollectionMessage("");
+    setCollectionFormOpen(true);
+  }
+
+  async function saveCollection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCollectionMessage("");
+    const isEditing = Boolean(editingCollectionId);
+    try {
+      const response = await fetch(isEditing ? `/api/profile/collections/${encodeURIComponent(editingCollectionId!)}` : "/api/profile/collections", {
+        method: isEditing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(collectionDraft),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save this collection.");
+      setCollections((current) => isEditing
+        ? current.map((collection) => collection.id === result.collection.id ? { ...collection, ...result.collection } : collection)
+        : [result.collection, ...current]);
+      if (!isEditing) setActiveCollectionId(result.collection.id);
+      setCollectionFormOpen(false);
+      setCollectionMessage("Collection saved.");
+    } catch (reason) {
+      setCollectionMessage(reason instanceof Error ? reason.message : "Could not save this collection.");
+    }
+  }
+
+  async function deleteCollection(collection: ModelCollection) {
+    if (!window.confirm(`Delete the “${collection.name}” collection? The models themselves will stay published.`)) return;
+    try {
+      const response = await fetch(`/api/profile/collections/${encodeURIComponent(collection.id)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not delete this collection.");
+      setCollections((current) => current.filter((item) => item.id !== collection.id));
+      if (activeCollectionId === collection.id) setActiveCollectionId(null);
+      setCollectionMessage("Collection deleted. Your models remain in the gallery.");
+    } catch (reason) {
+      setCollectionMessage(reason instanceof Error ? reason.message : "Could not delete this collection.");
+    }
   }
 
   function editModel(model: CreatorModel) {
@@ -204,6 +270,10 @@ export default function ProfilePage() {
         return;
       }
       setCreatorModels((current) => current.filter((item) => item.id !== model.id));
+      setCollections((current) => current.map((collection) => ({
+        ...collection,
+        modelIds: collection.modelIds.filter((id) => id !== model.id),
+      })));
       setTotalModels((count) => Math.max(0, count - 1));
       setModelActionMessage("Model removed from Poly Nook.");
     } catch (reason) {
@@ -212,6 +282,9 @@ export default function ProfilePage() {
       setSavingModelId(null);
     }
   }
+
+  const activeCollection = collections.find((collection) => collection.id === activeCollectionId) ?? null;
+  const displayedModels = activeCollection ? creatorModels.filter((model) => activeCollection.modelIds.includes(model.id)) : creatorModels;
 
   return (
     <main className="challenge-page profile-page">
@@ -243,10 +316,24 @@ export default function ProfilePage() {
             </div>
           </section>
           <section className="profile-models">
-            <div className="eyebrow muted-eyebrow">YOUR GALLERY WORK</div>
-            <h2>Models <em>you shared.</em></h2>
-            {modelsLoading ? <p className="challenge-empty-note">Loading your published models...</p> : creatorModels.length === 0 ? <p className="challenge-empty-note">Your Discord-attributed gallery models will appear here when you share them while signed in.</p> : <div className="profile-model-grid">
-              {creatorModels.map((model) => <article className="profile-model-card" key={model.id}>
+            <div className="profile-collections-heading"><div><div className="eyebrow muted-eyebrow">SORT YOUR WORK</div><h2>Model <em>collections.</em></h2></div><button type="button" onClick={startCollection}>New collection <span>+</span></button></div>
+            <p className="profile-collections-intro">Group related posts so you can find and manage them together. Collections are private to your profile and don’t copy files in Drive.</p>
+            {collectionsLoading ? <p className="challenge-empty-note">Loading your collections...</p> : collections.length > 0 && <div className="profile-collection-list">
+              <button type="button" className={`profile-collection-chip ${!activeCollectionId ? "selected" : ""}`} onClick={() => setActiveCollectionId(null)}>All models <span>{creatorModels.length}</span></button>
+              {collections.map((collection) => <article className={`profile-collection-card ${activeCollectionId === collection.id ? "selected" : ""}`} key={collection.id}>
+                <button className="profile-collection-open" type="button" onClick={() => setActiveCollectionId(collection.id)}><strong>{collection.name}</strong><span>{collection.modelIds.length} {collection.modelIds.length === 1 ? "model" : "models"}</span></button>
+                <div><button type="button" onClick={() => editCollection(collection)}>Edit group</button><button type="button" className="profile-collection-delete" onClick={() => void deleteCollection(collection)}>Delete</button></div>
+              </article>)}
+            </div>}
+            {collectionFormOpen && <form className="profile-collection-form" onSubmit={(event) => void saveCollection(event)}>
+              <label>Collection name<input autoFocus maxLength={80} required value={collectionDraft.name} placeholder="e.g. Medieval props" onChange={(event) => setCollectionDraft((draft) => ({ ...draft, name: event.target.value }))} /></label>
+              <fieldset><legend>Add models</legend>{creatorModels.length === 0 ? <p>Publish a model while signed in to add it here.</p> : <div className="profile-collection-model-options">{creatorModels.map((model) => <label key={model.id}><input type="checkbox" checked={collectionDraft.modelIds.includes(model.id)} onChange={(event) => setCollectionDraft((draft) => ({ ...draft, modelIds: event.target.checked ? [...draft.modelIds, model.id] : draft.modelIds.filter((id) => id !== model.id) }))} /><span>{model.title}<small>{model.category}</small></span></label>)}</div>}</fieldset>
+              <div className="profile-collection-form-actions"><button type="submit">Save collection</button><button type="button" onClick={() => setCollectionFormOpen(false)}>Cancel</button></div>
+            </form>}
+            {collectionMessage && <p className="profile-collection-message" aria-live="polite">{collectionMessage}</p>}
+            <div className="profile-models-title-row"><div><div className="eyebrow muted-eyebrow">YOUR GALLERY WORK</div><h2>{activeCollection ? <>{activeCollection.name} <em>collection.</em></> : <>Models <em>you shared.</em></>}</h2></div>{activeCollection && <button type="button" onClick={() => setActiveCollectionId(null)}>Show all models</button>}</div>
+            {modelsLoading ? <p className="challenge-empty-note">Loading your published models...</p> : creatorModels.length === 0 ? <p className="challenge-empty-note">Your Discord-attributed gallery models will appear here when you share them while signed in.</p> : displayedModels.length === 0 ? <p className="challenge-empty-note">This collection is empty. Edit the group above to add some models.</p> : <div className="profile-model-grid">
+              {displayedModels.map((model) => <article className="profile-model-card" key={model.id}>
                 <div className="profile-model-preview">{model.previewUrl ? <ModelViewer className="model-viewer" src={model.previewUrl} alt={`3D preview of ${model.title}`} camera-controls auto-rotate loading="lazy" shadow-intensity="0.8" /> : <span>{model.category}</span>}</div>
                 <div className="profile-model-info"><span className="card-category">{model.category}</span><h3>{model.title}</h3><p>{model.fileSize || "Blender project"}</p>{model.downloadUrl && <a className="model-download-button" href={model.downloadUrl}>Download .blend <span>↓</span></a>}
                   {editingModelId === model.id ? <form className="profile-model-edit" onSubmit={(event) => { event.preventDefault(); void saveModel(model.id); }}>
